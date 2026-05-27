@@ -223,22 +223,45 @@ export default function SubscriptionsPage() {
           {selectedPlan && (
             <div className="space-y-4">
               <div className="rounded-xl border bg-card/50 p-4">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="space-y-1">
-                    <p className="text-sm text-muted-foreground">Selected Plan</p>
-                    <p className="text-lg font-bold">{selectedPlan.name}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-sm text-muted-foreground">Amount</p>
-                    <p className="text-lg font-bold">
-                      {(() => {
-                        const p = plans.find((x) => x._id === selectedPlan.id);
-                        if (!p) return "—";
-                        return p.price ? `${formatINR(Number(p.price))}` : "Free";
-                      })()}
-                    </p>
-                  </div>
-                </div>
+                {(() => {
+                  const p = plans.find((x) => x._id === selectedPlan.id);
+                  return (
+                    <>
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="space-y-1">
+                          <p className="text-sm text-muted-foreground">Selected Plan</p>
+                          <p className="text-lg font-bold">{selectedPlan.name}</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-sm text-muted-foreground">Amount</p>
+                          <p className="text-lg font-bold">
+                            {!p ? "—" : p.price ? `${formatINR(Number(p.price))}` : "Free"}
+                          </p>
+                        </div>
+                      </div>
+                      {p && (
+                        <div className="mt-3 pt-3 border-t space-y-1.5 text-sm text-muted-foreground">
+                          <div className="flex justify-between"><span>Events:</span><span className="font-medium text-foreground">{p.eventLimit === 0 ? "Unlimited" : p.eventLimit}</span></div>
+                          <div className="flex justify-between"><span>Users:</span><span className="font-medium text-foreground">{p.userLimit}</span></div>
+                          <div className="flex justify-between"><span>Storage:</span><span className="font-medium text-foreground">{p.storageLimitGB}GB</span></div>
+                          {(p.features || []).length > 0 && (
+                            <div className="pt-1">
+                              <p className="text-xs font-medium mb-1">Features:</p>
+                              <ul className="space-y-1">
+                                {p.features.map((f, i) => (
+                                  <li key={i} className="flex items-center gap-1.5">
+                                    <Check size={12} className="text-primary flex-shrink-0" strokeWidth={2.5}/>
+                                    <span className="text-xs">{f}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
               </div>
 
               <div className="space-y-2">

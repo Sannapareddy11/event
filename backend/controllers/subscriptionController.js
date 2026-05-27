@@ -9,7 +9,7 @@ const log = async (userId, action, ip) => {
 exports.createPlan = async (req, res) => {
   try {
     const { name, description, price, eventLimit, durationDays,
-            userLimit, storageLimitGB, features, status,
+            userLimit, storageLimitGB, features, status, targetRole,
             allowStaffManagement, allowTaskManagement, allowVendorManagement,
             allowAttendeeManagement, allowClientManagement, allowReports,
             allowRolesPermissions, allowFileManager } = req.body;
@@ -17,6 +17,7 @@ exports.createPlan = async (req, res) => {
 
     const plan = await SubscriptionPlan.create({
       name, description, status,
+      targetRole:     targetRole || "both",
       price:          Number(price),
       eventLimit:     Number(eventLimit),
       durationDays:   Number(durationDays),
@@ -76,7 +77,9 @@ exports.listPlansByRole = async (req, res) => {
       status: "active",
       $or: [
         { targetRole: role },
-        { targetRole: "both" }
+        { targetRole: "both" },
+        { targetRole: { $exists: false } },
+        { targetRole: null }
       ]
     })
       .select(
@@ -96,7 +99,7 @@ exports.updatePlan = async (req, res) => {
     if (!plan) return res.status(404).json({ message: "Plan not found" });
 
     const { name, description, price, durationDays, userLimit,
-            storageLimitGB, eventLimit, features, status,
+            storageLimitGB, eventLimit, features, status, targetRole,
             allowStaffManagement, allowTaskManagement, allowVendorManagement,
             allowAttendeeManagement, allowClientManagement, allowReports,
             allowRolesPermissions, allowFileManager } = req.body;
@@ -109,6 +112,7 @@ exports.updatePlan = async (req, res) => {
     if (storageLimitGB          !== undefined) plan.storageLimitGB          = Number(storageLimitGB);
     if (eventLimit              !== undefined) plan.eventLimit              = Number(eventLimit);
     if (status                  !== undefined) plan.status                  = status;
+    if (targetRole              !== undefined) plan.targetRole              = targetRole;
     
     // Module permissions
     if (allowStaffManagement      !== undefined) plan.allowStaffManagement      = Boolean(allowStaffManagement);
