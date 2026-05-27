@@ -22,18 +22,13 @@ export default function UpgradePlanModal({ open, onOpenChange, currentPlan, user
   const loadPlans = async () => {
     setLoading(true);
     try {
-      const data = await subscriptionAPI.getPlansByRole(userRole);
-      console.log("📋 All plans from API:", data);
-      console.log("👤 User role:", userRole);
-      console.log("📋 Current plan:", currentPlan);
-      // Filter out the current plan and free plans
+      const apiRole = userRole === "user" ? "user" : "admin";
+      const data = await subscriptionAPI.getPlansByRole(apiRole);
       const filteredPlans = data.filter(plan =>
         plan._id !== currentPlan?._id && plan.price > 0
       );
       setPlans(filteredPlans);
-      console.log("📋 Available upgrade plans:", filteredPlans);
     } catch (error) {
-      console.error("❌ Error loading plans:", error);
       toast({ title: "Error", description: error.message, variant: "destructive" });
     } finally {
       setLoading(false);

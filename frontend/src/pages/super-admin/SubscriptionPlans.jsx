@@ -38,6 +38,7 @@ const PREDEFINED_FEATURES = [
 
 const formSchema = z.object({
   name:           z.string().min(1, "Plan name is required"),
+  description:    z.string().optional(),
   price:          z.string().min(1, "Price is required").refine(v => !isNaN(parseInt(v)), { message: "Must be a number" }),
   duration:       z.string().min(1, "Duration is required"),
   userLimit:      z.string().min(1, "User limit is required").refine(v => !isNaN(parseInt(v)), { message: "Must be a number" }),
@@ -45,6 +46,7 @@ const formSchema = z.object({
   storageLimitGB: z.string().min(1, "Storage limit is required").refine(v => !isNaN(parseInt(v)), { message: "Must be a number" }),
   features:       z.string().min(1, "Features are required"),
   status:         z.string().min(1, "Status is required"),
+  targetRole:     z.string().optional(),
   // Module access restrictions
   allowStaffManagement: z.boolean().optional(),
   allowTaskManagement: z.boolean().optional(),
@@ -154,8 +156,9 @@ export default function SubscriptionPlans() {
   const form = useForm({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      name: "", price: "", duration: "monthly", userLimit: "",
+      name: "", description: "", price: "", duration: "monthly", userLimit: "",
       eventLimit: "", storageLimitGB: "", features: "", status: "active",
+      targetRole: "both",
       // Module access restrictions defaults
       allowStaffManagement: false,
       allowTaskManagement: false,
@@ -174,6 +177,7 @@ export default function SubscriptionPlans() {
       const parsed = {
         name:           values.name,
         description:    values.description || "",
+        targetRole:     values.targetRole || "both",
         price:          parseInt(values.price),
         userLimit:      parseInt(values.userLimit),
         eventLimit:     parseInt(values.eventLimit),
@@ -236,14 +240,16 @@ export default function SubscriptionPlans() {
     setSelectedFeatures(existingFeatures);
     
     form.reset({
-      name:           plan.name,
-      price:          plan.price.toString(),
+      name:           plan.name || "",
+      description:    plan.description || "",
+      price:          (plan.price ?? "").toString(),
       duration,
-      userLimit:      plan.userLimit.toString(),
-      eventLimit:     plan.eventLimit.toString(),
-      storageLimitGB: plan.storageLimitGB.toString(),
+      userLimit:      (plan.userLimit ?? "").toString(),
+      eventLimit:     (plan.eventLimit ?? "").toString(),
+      storageLimitGB: (plan.storageLimitGB ?? "").toString(),
       features:       Array.isArray(plan.features) ? plan.features.join(", ") : (plan.features || ""),
       status:         plan.status || "active",
+      targetRole:     plan.targetRole || "both",
       // Module access restrictions
       allowStaffManagement: plan.allowStaffManagement || false,
       allowTaskManagement: plan.allowTaskManagement || false,
@@ -261,8 +267,9 @@ export default function SubscriptionPlans() {
     setIsEditMode(false);
     setSelectedFeatures([]);
     form.reset({ 
-      name: "", price: "", duration: "monthly", userLimit: "", 
+      name: "", description: "", price: "", duration: "monthly", userLimit: "", 
       eventLimit: "", storageLimitGB: "", features: "", status: "active",
+      targetRole: "both",
       // Module access restrictions defaults
       allowStaffManagement: false,
       allowTaskManagement: false,
@@ -366,6 +373,13 @@ export default function SubscriptionPlans() {
                         <FormMessage />
                       </FormItem>
                     )} />
+                    <FormField control={form.control} name="description" render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Description</FormLabel>
+                        <FormControl><Input placeholder="e.g., Best for growing businesses" {...field} /></FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )} />
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <FormField control={form.control} name="price" render={({ field }) => (
                         <FormItem>
@@ -416,6 +430,19 @@ export default function SubscriptionPlans() {
                               <option value="active">Active</option>
                               <option value="inactive">Inactive</option>
                               <option value="pending">Pending</option>
+                            </select>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )} />
+                      <FormField control={form.control} name="targetRole" render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Visible To</FormLabel>
+                          <FormControl>
+                            <select {...field} className="w-full px-3 py-2 border border-input bg-background text-sm rounded-md focus:outline-none focus:ring-2 focus:ring-ring">
+                              <option value="both">Both (Users & Admins)</option>
+                              <option value="user">Users Only</option>
+                              <option value="admin">Admins Only</option>
                             </select>
                           </FormControl>
                           <FormMessage />
