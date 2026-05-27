@@ -1,0 +1,10 @@
+const express = require("express");
+const r = express.Router();
+const c = require("../controllers/clientController");
+const { protect } = require("../middleware/authMiddleware");
+r.get("/", protect, c.listClients);
+r.post("/", protect, c.createClient);
+r.get("/:id", protect, c.getClient);
+r.put("/:id", protect, c.updateClient);
+r.delete("/:id", protect, c.deleteClient);
+module.exports = r;
