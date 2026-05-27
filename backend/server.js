@@ -5,13 +5,6 @@ const cors      = require("cors");
 const connectDB = require("./config/db");
 
 const app = express();
-const Razorpay = require("razorpay");
-const crypto = require("crypto");
-require("dotenv").config();
-
-app.use(express.json());
-
-
 
 // ── CORS ───────────────────────────────────────────────────────
 const allowedOrigins = (process.env.CORS_ORIGINS || "http://localhost:5173,http://localhost:5174,http://localhost:5175,http://localhost:3000")
@@ -37,54 +30,6 @@ app.use(express.json({
     req.rawBody = buf;
   },
 }));
-
-
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID,
-  key_secret: process.env.RAZORPAY_KEY_SECRET,
-});
-
-app.post("/api/payment/create-order", async (req, res) => {
-  try {
-    const { amount } = req.body;
-
-    const order = await razorpay.orders.create({
-      amount: amount * 100,
-      currency: "INR",
-      receipt: "receipt_" + Date.now(),
-    });
-
-    res.json({
-      success: true,
-      order,
-      key: process.env.RAZORPAY_KEY_ID,
-    });
-  } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
-  }
-});
-
-app.post("/api/payment/verify", (req, res) => {
-  const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
-
-  const body = razorpay_order_id + "|" + razorpay_payment_id;
-
-  const expectedSignature = crypto
-    .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
-    .update(body)
-    .digest("hex");
-
-  if (expectedSignature === razorpay_signature) {
-    res.json({ success: true, message: "Payment verified successfully" });
-  } else {
-    res.status(400).json({ success: false, message: "Payment verification failed" });
-  }
-});
-
-// app.listen(5000, () => {
-//   console.log("Server running on port 5000");
-// });
-
 
 // ── Static uploads ─────────────────────────────────────────────
 app.use("/uploads", express.static("uploads"));
